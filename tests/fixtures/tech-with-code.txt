@@ -1,0 +1,28 @@
+User: APIが時々503を返すので、リトライ付きで叩くシェルスクリプトを書いてください。
+
+Assistant: 以下にリトライ付きのスクリプトを示します。
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+URL="https://api.example.com/v1/items"
+MAX_RETRIES=5
+
+for i in $(seq 1 "$MAX_RETRIES"); do
+  if curl -sf --max-time 10 "$URL"; then
+    exit 0
+  fi
+  echo "retry $i/$MAX_RETRIES" >&2
+  sleep $((2 ** i))
+done
+
+echo "failed after $MAX_RETRIES retries" >&2
+exit 1
+```
+
+ポイントを説明します。`sleep $((2 ** i))` は指数バックオフで、2秒、4秒、8秒と待ち時間を増やしていきます。サーバーが過負荷のとき、一斉に再試行して負荷を悪化させることを防ぐ定石です。
+
+また `--max-time 10` で 1 回のリクエストに 10 秒の上限を設けています。これがないとハングしたコネクションを待ち続けてしまいます。
+
+`-f` フラグは HTTP エラー（4xx/5xx）のときに curl を失敗扱いにするために必要です。これを忘れると 503 でも成功と判定されてしまう点に注意してください。
