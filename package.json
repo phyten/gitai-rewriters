@@ -1,0 +1,12 @@
+{
+  "name": "gitai-rewriters",
+  "version": "0.1.0",
+  "description": "文章を「〜風」の文体に書き換えるAIエージェント用スキル集。AI対話ログの痕跡を消して独立記事化する",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/run-tests.mjs"
+  }
+}
